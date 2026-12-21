@@ -11,6 +11,15 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
+<meta name="description" content="Học tiếng Anh giao tiếp A1–A2 theo sách Tiếng Anh cho người bắt đầu">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mimi English A1–A2">
+<meta property="og:description" content="Học từ vựng, mẫu câu, nghe nói đọc viết theo từng chương sách Tiếng Anh cho người bắt đầu A1–A2">
+<meta property="og:url" content="https://lananh-eng245.github.io/a1a2/">
+<meta property="og:image" content="https://lananh-eng245.github.io/a1a2/og-cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lananh-eng245.github.io/a1a2/og-cover.jpg">
 <title>Mimi English A1–A2</title>
 <meta name="claude:search" content="Mimi English A1–A2 is a Duolingo-style lesson path for adult beginners learning English vocabulary and sentence patterns, chapter by chapter from an A1–A2 beginner book (27 chapters, 53 vocabulary topics, 78 grammar units). Learners hear words, match meanings, fill in missing letters, arrange letters and words, and complete sentences, with hearts, XP, stars and daily streaks on a bright white, cute interface.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -409,16 +418,28 @@ function speakOpt(el){let t=(el.dataset.sayo||el.dataset.v||el.textContent||'').
  say(t)}
 function sayVi(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.voice=VIVOICE;u.rate=1;window.__u=u;setTimeout(()=>speechSynthesis.speak(u),60)}catch(e){}}
 let sayTimer=null;
+let AUD=null;const AEL=new Audio();AEL.preload='auto';try{AEL.preservesPitch=true;AEL.webkitPreservesPitch=true}catch(e){}
+fetch('audio/index.json').then(r=>r.ok?r.json():null).then(j=>{AUD=j}).catch(()=>{});
+let audTok=0;
+function stopAll(){try{speechSynthesis.cancel()}catch(e){}try{AEL.pause()}catch(e){}clearTimeout(sayTimer);audTok++}
+function sayFile(h,slow,btn,then){const tok=++audTok;const done=()=>{if(tok!==audTok)return;btn&&btn.classList.remove('talk');then&&then()};
+ AEL.onended=done;AEL.onerror=null;AEL.src='audio/'+h+'.mp3';AEL.playbackRate=(slow?0.7:1)*Math.min(1.2,Math.max(.7,S.rate/0.9));btn&&btn.classList.add('talk');
+ const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>{if(tok!==audTok)return;btn&&btn.classList.remove('talk');AUDFAIL=true});}
+let AUDFAIL=false;
 function say(text,slow,btn,then,pitch){
  if(VIRE.test(String(text))){if(then)setTimeout(then,0);return}
+ const key=String(text).trim().replace(/\s+/g,' ');const g=pitch&&pitch>1?'m':'f';
+ const hsh=AUD&&((AUD[g]&&AUD[g][key])||(AUD.f&&AUD.f[key]));
+ if(hsh){try{speechSynthesis.cancel()}catch(e){}clearTimeout(sayTimer);sayFile(hsh,slow,btn,then);return}
+ try{AEL.pause()}catch(e){}audTok++;
  try{const busy=speechSynthesis.speaking||speechSynthesis.pending;speechSynthesis.cancel();clearTimeout(sayTimer);const u=new SpeechSynthesisUtterance(String(text).replace(/–/g,','));u.lang='en-US';if(VOICE)u.voice=VOICE;u.pitch=pitch||1;u.rate=slow?Math.max(.45,S.rate-.35):S.rate;
   if(btn){btn.classList.add('talk');u.onend=u.onerror=()=>{btn.classList.remove('talk');then&&then()}}else if(then){u.onend=then}
   window.__u=u;if(busy)sayTimer=setTimeout(()=>speechSynthesis.speak(u),80);else speechSynthesis.speak(u)}catch(e){}
 }
 let unlocked=false;
-function unlockAudio(){if(unlocked)return;unlocked=true;try{ac()}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);pickVoice()}catch(e){}}
+function unlockAudio(){if(unlocked)return;unlocked=true;try{ac()}catch(e){}try{if(!AEL.src||AEL.paused){AEL.src='audio/silence.mp3';const pr=AEL.play();pr&&pr.catch&&pr.catch(()=>{})}}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);pickVoice()}catch(e){}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){try{speechSynthesis.cancel()}catch(e){}}else if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAll()}else if(actx&&actx.state!=='running'){try{actx.resume()}catch(e){}}});
 
 /* ---------- data ---------- */
 let CH=[],T=[],TOP={},ALL=[],SECS=[],LESSONS={},GALL=[];
@@ -840,7 +861,7 @@ function finish(){
   <p class="muted">Chuỗi ${S.streak} ngày · Hôm nay ${S.dayXp}/${GOAL} XP</p></div>`;
  L.answered=true;L.queue=[];L.finished=true;
 }
-function closeLesson(){try{speechSynthesis.cancel()}catch(e){}L=null;$('lesson').classList.remove('on');document.body.style.overflow='';renderPath();hdr()}
+function closeLesson(){stopAll();L=null;$('lesson').classList.remove('on');document.body.style.overflow='';renderPath();hdr()}
 $('lx').onclick=()=>{SFX.tap();if(!L||L.finished||L.out)return closeLesson();dialog(`<svg viewBox="0 0 120 110" style="width:110px"><use href="#mascot-sad"/></svg><h3>Bạn muốn dừng lại à?</h3><p class="muted">Nếu thoát bây giờ, bài này sẽ chưa được tính.</p><div class="acts"><button class="big blue" data-a="stay">HỌC TIẾP</button><button class="ghost" data-a="quit" style="color:var(--bad)">Thoát bài</button></div>`,a=>{if(a==='quit')closeLesson()})};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff5d8f','#ffc93c','#26c281','#3d9bff','#a368f5','#ff8a3d','#ffffff','#ffb3cb','#ffffff','#ffd1df'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cs);if(Math.random()<.45){d.classList.add('petal');d.style.background=pick(['#ffffff','#ffc6d8','#ff9fbe'])}d.style.setProperty('--dx',(Math.random()*200-100)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}

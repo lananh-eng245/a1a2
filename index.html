@@ -90,6 +90,7 @@ body{background:radial-gradient(circle at 100% 0,#fff3f7 0,rgba(255,255,255,0) 3
 .nb svg{width:36px;height:36px}
 .node.done .nb{background:var(--sun);box-shadow:0 7px 0 var(--sund)}
 .node .lab{margin-top:12px;font-size:13.5px;font-weight:900;color:var(--soft);text-align:center;max-width:140px;line-height:1.15}
+.lvb{position:absolute;right:-6px;top:-6px;background:#fff;color:var(--cd);border:2px solid var(--c);border-radius:999px;font-size:12px;font-weight:900;padding:0 6px;line-height:18px}
 .stars{display:flex;gap:1px;margin-top:2px}.stars svg{width:15px;height:15px}
 .node.cur .nb::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:5px solid var(--c);opacity:.35}
 .bubble{position:absolute;bottom:calc(100% + 10px);background:#fff;color:var(--cd);border:2px solid var(--line2);border-radius:12px;padding:6px 12px;font-weight:900;font-size:14px;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}
@@ -474,18 +475,24 @@ function renderChips(v){const list=v==='learn'?SECS:SECS.filter(s=>!s.rev);$('ch
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();const el=$(b.dataset.j);if(el){scrollTo({top:el.getBoundingClientRect().top+scrollY-150,behavior:'smooth'})}};
 
 /* ---------- path ---------- */
-function curNode(){for(const s of SECS)for(const n of s.nodes)if(!S.done[n.id])return n.id;return null}
+const VOC=['learn','listen','write','sent'];
+const isVoc=id=>LESSONS[id]&&VOC.includes(LESSONS[id].k);
+S.lv=S.lv||{};for(const id in S.done){}
+const lvOf=id=>S.lv[id]||0;
+const isDone=id=>isVoc(id)?lvOf(id)>=3:!!S.done[id];
+function migrate(){let ch=false;for(const id in S.done){if(isVoc(id)&&!S.lv[id]){S.lv[id]=1;ch=true}}if(ch)save()}
+function curNode(){for(const s of SECS)for(const n of s.nodes)if(!isDone(n.id))return n.id;return null}
 const OFF=[0,50,78,50,0,-50,-78,-50];
 let openPop=null;
 function renderPath(){
  const cur=curNode();let idx=0;
  $('path').innerHTML=SECS.map((s,si)=>{
   const nodes=s.nodes.map(n=>{
-   const st=S.done[n.id]||0,o=OFF[(idx++)%8];
+   const voc=VOC.includes(n.k),lv=lvOf(n.id),fin=isDone(n.id),st=voc?lv:(S.done[n.id]||0),o=OFF[(idx++)%8];
    const stars=st?`<div class="stars">${[1,2,3].map(j=>`<svg style="color:${j<=st?'#ffc93c':'#e9edf5'}"><use href="#i-star" fill="currentColor"/></svg>`).join('')}</div>`:'';
-   return (n.hd?`<div class="tlab"><span>${esc(n.hd.e)}</span>${esc(n.hd.t)}</div>`:'')+`<div class="node ${st?'done':''} ${n.id===cur?'cur':''}" style="transform:translateX(${o}px);--c:${s.col[0]};--cd:${s.col[1]}">
-    ${n.id===cur?'<div class="bubble">BẮT ĐẦU!</div>':''}
-    <button class="nb" data-n="${n.id}" aria-label="${esc(s.title+': '+n.name)}"><svg><use href="#${st?'n-done':n.icon}"/></svg></button>
+   return (n.hd?`<div class="tlab"><span>${esc(n.hd.e)}</span>${esc(n.hd.t)}</div>`:'')+`<div class="node ${fin?'done':''} ${n.id===cur?'cur':''}" style="transform:translateX(${o}px);--c:${s.col[0]};--cd:${s.col[1]}">
+    ${n.id===cur?`<div class="bubble">${voc&&lv?'LẦN '+(lv+1)+'/3':'BẮT ĐẦU!'}</div>`:''}
+    <button class="nb" data-n="${n.id}" aria-label="${esc(s.title+': '+n.name)}"><svg><use href="#${fin?'n-done':n.icon}"/></svg>${voc&&lv&&!fin?`<span class="lvb">${lv}/3</span>`:''}</button>
     <div class="lab">${esc(n.name)}</div>${stars}</div>`}).join('');
   const side=si%2?'left:1%':'right:1%';
   return `<section class="sec" id="learn-${s.id}">
@@ -499,7 +506,7 @@ $('path').onclick=e=>{
  if(openPop){const same=openPop.dataset.for===id;openPop.parentElement.classList.remove('open');openPop.remove();openPop=null;if(same)return}
  const n=LESSONS[id];
  const p=document.createElement('div');p.className='pop';p.dataset.for=id;
- p.innerHTML=`<h4>${esc(n.name)}</h4><p>${esc(n.d)}</p><button>${S.done[id]?'HỌC LẠI +5 XP':'BẮT ĐẦU +10 XP'}</button>`;
+ p.innerHTML=`<h4>${esc(n.name)}</h4><p>${esc(n.d)}${isVoc(id)&&lvOf(id)<3?'<br>Học đủ 3 lần (mỗi lần câu hỏi khác) để hoàn thành.':''}</p><button>${isVoc(id)?(lvOf(id)<3?'LẦN '+(lvOf(id)+1)+'/3 · +10 XP':'ÔN LẠI +5 XP'):(S.done[id]?'HỌC LẠI +5 XP':'BẮT ĐẦU +10 XP')}</button>`;
  p.querySelector('button').onclick=ev=>{ev.stopPropagation();SFX.tap();node.classList.remove('open');p.remove();openPop=null;startLesson(id)};
  node.appendChild(p);node.classList.add('open');openPop=p;
 };
@@ -524,7 +531,7 @@ function renderWod(){const d=new Date();const w=ALL[(d.getFullYear()*372+d.getMo
 /* ---------- question builders ---------- */
 const isLetter=c=>/[a-z]/i.test(c);
 const letters=w=>[...w].filter(isLetter).join('').toLowerCase();
-let CURPREV=[];
+let CURPREV=[];let ROUND=0;
 function distract(w,pool,n=3,key='en'){let c=pool.concat(CURPREV.length&&pool.length&&pool[0].t?shuf(CURPREV).slice(0,Math.max(3,Math.ceil(pool.length/2))):[]).filter(x=>x!==w&&x[key]&&norm(x.en)!==norm(w.en)&&norm(x.vi)!==norm(w.vi));if(c.length<n)c=c.concat(ALL.filter(x=>x.t===w.t&&x!==w&&!c.includes(x)&&norm(x.en)!==norm(w.en)));if(c.length<n)c=c.concat(shuf(ALL).slice(0,20).filter(x=>x!==w&&norm(x.en)!==norm(w.en)));const out=[];const seen=new Set([norm(w[key])]);for(const x of shuf(c)){if(seen.has(norm(x[key])))continue;seen.add(norm(x[key]));out.push(x);if(out.length>=n)break}return out}
 function blanksFor(word,k){const idx=[...word].map((c,i)=>isLetter(c)?i:-1).filter(i=>i>=0);let cand=idx.length>3?idx.slice(1):idx;cand=shuf(cand).slice(0,k);return cand.sort((a,b)=>a-b)}
 const nBlank=w=>{const L=letters(w).length;return L<=3?1:L<=6?2:L<=10?3:4};
@@ -560,25 +567,27 @@ function pickReview(prev,k){const weak=prev.filter(w=>(S.weak||{})[w.id]>0).sort
  return out.slice(0,k)}
 function reviewQs(prev,k){const ws=pickReview(prev,k);const types=shuf(['listenMean','viWord','fill','sFill','sBuild','wordVi','missing','listenWord']);
  return ws.map((w,i)=>{let t=types[i%types.length];if(t==='sFill'&&!w.ans)t='viWord';if(t==='sBuild'&&!short(w.s))t='listenMean';const tp=TOP[w.t].w;const q=t==='sBuild'?Q.sBuild(w):t==='fill'?Q.fill(w):t==='missing'?Q.missing(w):Q[t](w,tp);q.rv=w.t;return q})}
-function buildLesson(id){const n=LESSONS[id];CURPREV=prevFor(n);let q=buildCore(id);
+function buildLesson(id){const n=LESSONS[id];ROUND=isVoc(id)?(lvOf(id)<3?lvOf(id):Math.floor(Math.random()*3)):0;CURPREV=prevFor(n);let q=buildCore(id);
  if(CURPREV.length&&!n.chs){const k={learn:3,listen:4,write:4,sent:4,gram:2,conv:3,speak:2,read:2,ewrite:3,chal:5}[n.k]||3;const rq=reviewQs(CURPREV,k);
   if(n.k==='gram'&&n.ch.n>1){const gx=CH.filter(c=>c.n<n.ch.n).flatMap(c=>c.u.flatMap(u=>u.p.flatMap(p=>p.ex)));shuf(gx).slice(0,2).forEach(x=>{const r=Q.gFill(x);r.rv='g'+x.ch;rq.push(r)})}
   const start=Math.min(q.length,Math.max(3,Math.floor(q.length/3)));rq.forEach(r=>{const pos=start+Math.floor(Math.random()*(q.length-start+1));q.splice(pos,0,r)})}
  CURPREV=[];return q}
 function buildCore(id){
  const n=LESSONS[id];let q=[];
+ const R=ROUND;
  if(n.k==='learn'){
-  const pool=TOP[n.t].w;const ws=n.words;
-  ws.forEach((w,i)=>{q.push(Q.intro(w),i%2?Q.wordVi(w,pool):Q.listenMean(w,pool))});
-  q.push(...g(Q.viWord,ws,2,pool));q.push(Q.match(ws));q.push(...g(Q.missing,ws,2,pool));
-  return q}
- if(n.k==='listen'){const pool=TOP[n.t].w;
-  q=interleave(g(Q.listenMean,pool,3,pool),g(Q.listenWord,pool,3,pool),g(Q.viWord,pool,2,pool),g(Q.wordVi,pool,2,pool));
-  q.splice(4,0,Q.match(pool));q.push(Q.match(pool));return q}
- if(n.k==='write'){const pool=TOP[n.t].w;const sp=pool.filter(spellOK);const se=pool.filter(w=>w.ans);
-  q=interleave(g(Q.missing,pool,3,pool),g(Q.fill,pool,4,pool),g(Q.spell,sp.length?sp:pool.filter(w=>letters(w.en).length<=12),3,pool),g(Q.sLetters,se,2,pool));return q}
- if(n.k==='sent'){const pool=TOP[n.t].w;const se=pool.filter(w=>w.ans);const bu=pool.filter(w=>short(w.s));
-  q=interleave(g(Q.sFill,se,4,pool),g(Q.sBuild,bu,3,pool),g(Q.sMean,pool,2,pool),g(Q.sLetters,se,2,pool));return q}
+  const pool=TOP[n.t].w;const ws=n.words;const sp=ws.filter(spellOK);const se=ws.filter(w=>w.ans);const bu=ws.filter(w=>short(w.s));
+  if(R===0){ws.forEach((w,i)=>{q.push(Q.intro(w),i%2?Q.wordVi(w,pool):Q.listenMean(w,pool))});
+   q.push(...shuf([...g(Q.viWord,ws,3,pool),Q.match(ws),...g(Q.missing,ws,3,pool),...g(Q.listenWord,ws,2,pool)]));return q}
+  if(R===1){q=shuf([...ws.map(w=>Q.listenMean(w,pool)),...ws.map(w=>Q.viWord(w,pool)),...g(Q.wordVi,ws,3,pool),...g(Q.missing,ws,3,pool),...g(Q.fill,ws,3,pool),...g(Q.listenWord,ws,2,pool)]);q.splice(6,0,Q.match(ws));return q}
+  q=shuf([...ws.map(w=>Q.fill(w)),...g(Q.spell,sp.length?sp:ws,3,pool),...g(Q.sFill,se,3,pool),...g(Q.sBuild,bu,2,pool),...g(Q.listenWord,ws,3,pool),...g(Q.viWord,ws,2,pool)]);q.splice(8,0,Q.match(ws));return q}
+ if(n.k==='listen'){const pool=TOP[n.t].w;const C=[[4,4,3,3,0],[3,5,4,3,2],[4,4,3,3,3]][R];
+  q=interleave(g(Q.listenMean,pool,C[0],pool),g(Q.listenWord,pool,C[1],pool),g(Q.viWord,pool,C[2],pool),g(Q.wordVi,pool,C[3],pool),g(Q.sMean,pool,C[4],pool));
+  q.splice(4,0,Q.match(pool));q.splice(11,0,Q.match(pool));q.push(Q.match(pool));return q}
+ if(n.k==='write'){const pool=TOP[n.t].w;const sp=pool.filter(spellOK);const se=pool.filter(w=>w.ans);const C=[[4,5,3,3],[3,6,4,3],[2,6,4,5]][R];
+  q=interleave(g(Q.missing,pool,C[0],pool),g(Q.fill,pool,C[1],pool),g(Q.spell,sp.length?sp:pool.filter(w=>letters(w.en).length<=12),C[2],pool),g(Q.sLetters,se,C[3],pool));return q}
+ if(n.k==='sent'){const pool=TOP[n.t].w;const se=pool.filter(w=>w.ans);const bu=pool.filter(w=>short(w.s));const C=[[5,3,3,3],[4,5,3,3],[4,5,2,5]][R];
+  q=interleave(g(Q.sFill,se,C[0],pool),g(Q.sBuild,bu,C[1],pool),g(Q.sMean,pool,C[2],pool),g(Q.sLetters,se,C[3],pool));return q}
  if(n.k==='gram'){
   const xs=[];n.units.forEach(u=>u.p.forEach(p=>{q.push(Q.pat(u,p));p.ex.forEach(x=>{q.push(Q.gFill(x));xs.push(x)})}));
   const bx=xs.filter(x=>short(x.s));q.push(...shuf([...g(Q.gListen,xs,Math.min(3,xs.length)),...g(Q.gBuild,bx,Math.min(3,bx.length))]));return q}
@@ -816,8 +825,8 @@ function outOfHearts(){
  $('backPath').onclick=()=>{SFX.tap();closeLesson()};
 }
 function finish(){
- const stars=L.mistakes===0?3:L.mistakes<=2?2:1;const was=S.done[L.id]||0;
- let xp=was?5:10;if(L.mistakes===0)xp+=5;xp+=Math.min(5,Math.floor(L.best/5)*2);
+ const voc=isVoc(L.id),lv0=lvOf(L.id);let stars=L.mistakes===0?3:L.mistakes<=2?2:1;const was=voc?lv0>=3:S.done[L.id]||0;
+ let xp=was?5:10;if(voc&&lv0<3){S.lv[L.id]=lv0+1}const lvN=lvOf(L.id);if(L.mistakes===0)xp+=5;xp+=Math.min(5,Math.floor(L.best/5)*2);
  S.done[L.id]=Math.max(was,stars);S.xp+=xp;if(S.day!==today()){S.day=today();S.dayXp=0}S.dayXp+=xp;
  if(S.last!==today()){S.streak=S.last===yest()?S.streak+1:1;S.last=today()}
  save();hdr();
@@ -825,8 +834,8 @@ function finish(){
  SFX.win();confetti(90);
  $('lprog').style.width='100%';foot('','');setBtn('TIẾP TỤC',false,'pink');
  $('q').innerHTML=`<div class="end"><div class="lilies-end"><svg class="l" viewBox="0 0 100 104" style="transform:rotate(-14deg)"><use href="#lily-p"/></svg><svg class="mas mascot hop" viewBox="0 0 120 110" style="margin:0"><use href="#mascot-sym"/></svg><svg class="l" viewBox="0 0 100 104" style="transform:rotate(14deg)"><use href="#lily-w"/></svg></div>
-  <div class="bigstars">${[1,2,3].map(j=>`<svg class="${j<=stars?'on':''}" style="color:${j<=stars?'#ffc93c':'#e9edf5'};animation-delay:${.2+j*.25}s"><use href="#i-star" fill="currentColor"/></svg>`).join('')}</div>
-  <h2>Hoàn thành bài học!</h2><p style="font-size:18px;margin:0">${stars===3?'Không sai câu nào. Bạn giỏi quá!':stars===2?'Rất tốt! Lần sau thử không sai câu nào nhé!':'Bạn đã cố gắng rất tốt! Học lại để được 3 sao nhé!'}</p>
+  <div class="bigstars">${[1,2,3].map(j=>{const on=voc?j<=lvN:j<=stars;return `<svg class="${on?'on':''}" style="color:${on?'#ffc93c':'#e9edf5'};animation-delay:${.2+j*.25}s"><use href="#i-star" fill="currentColor"/></svg>`}).join('')}</div>
+  <h2>${voc&&!was?(lvN<3?'Xong lần '+lvN+'/3!':'Hoàn thành bài học! 🌸'):'Hoàn thành bài học!'}</h2>${voc&&!was&&lvN<3?`<p style="font-size:18px;margin:0 0 6px">Học thêm ${3-lvN} lần nữa để hoàn thành bài này. Lần sau câu hỏi sẽ khác và khó hơn một chút nhé!</p>`:''}<p style="font-size:17px;margin:0">${stars===3?'Không sai câu nào. Bạn giỏi quá!':stars===2?'Rất tốt! Lần sau thử không sai câu nào nhé!':'Bạn đã cố gắng rất tốt! Học lại để được 3 sao nhé!'}</p>
   <div class="kpis"><div class="kpi" style="--kc:#ffc93c"><small>XP</small><b>+${xp}</b></div><div class="kpi" style="--kc:#7be0b0"><small>Chính xác</small><b>${acc}%</b></div><div class="kpi" style="--kc:#9ccbff"><small>Thời gian</small><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></div></div>
   <p class="muted">Chuỗi ${S.streak} ngày · Hôm nay ${S.dayXp}/${GOAL} XP</p></div>`;
  L.answered=true;L.queue=[];L.finished=true;
@@ -847,7 +856,7 @@ $('bSet').onclick=()=>{SFX.tap();dialog(`<h3>Cài đặt</h3>
  $('setS').onchange=e=>{S.sound=e.target.checked;save();hdr()};
  $('setR').oninput=e=>{S.rate=+e.target.value;save()};
  $('setT').onclick=()=>say('What do you do?',false,null,()=>setTimeout(()=>say("I'm a teacher."),250));
- $('setX').onclick=e=>{e.stopPropagation();const b=e.target;if(b.dataset.sure){S.xp=0;S.streak=0;S.last='';S.dayXp=0;S.done={};save();hdr();renderPath();$('dlg').classList.remove('on')}else{b.dataset.sure=1;b.textContent='Bấm lần nữa để xoá hết'}};
+ $('setX').onclick=e=>{e.stopPropagation();const b=e.target;if(b.dataset.sure){S.xp=0;S.streak=0;S.last='';S.dayXp=0;S.done={};S.lv={};S.weak={};save();hdr();renderPath();$('dlg').classList.remove('on')}else{b.dataset.sure=1;b.textContent='Bấm lần nữa để xoá hết'}};
 };
 document.addEventListener('keydown',e=>{
  if(!L||!$('lesson').classList.contains('on')||e.target.tagName==='INPUT')return;
@@ -858,7 +867,7 @@ document.addEventListener('keydown',e=>{
 if(window.visualViewport){const vv=window.visualViewport;const fit=()=>{const el=$('lesson');if(!el.classList.contains('on'))return;el.style.height=vv.height+'px';el.style.transform=vv.offsetTop?`translateY(${vv.offsetTop}px)`:''};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
 /* ---------- boot ---------- */
 fetch('data.json').then(r=>r.json()).then(d=>{
- setup(d);
+ setup(d);migrate();
  $('loading').hidden=true;$('view-learn').hidden=false;$('foot').hidden=false;
  hdr();renderChips('learn');renderPath();renderWords();renderPats();renderWod();
  setTimeout(()=>{const c=document.querySelector('.node.cur');if(c&&c.getBoundingClientRect().top>innerHeight)c.scrollIntoView({block:'center'})},200);

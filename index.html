@@ -267,6 +267,16 @@ body{background:radial-gradient(circle at 100% 0,#fff3f7 0,rgba(255,255,255,0) 3
 .prbox small{display:block;color:var(--soft);font-size:13.5px}
 .dlg .in.wide{max-width:640px;max-height:85vh;overflow:auto;text-align:left}
 #micr{min-height:24px;margin:8px 0 0}
+.tw .w{transition:color .2s,background .2s;border-radius:8px;padding:0 2px}
+.tw .w.ok{color:#17a86b;background:#e3f9ee}.tw .w.miss{color:#e5484d;background:#ffecee}
+.micbig{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;min-width:240px;max-width:100%;padding:16px 22px;border:0;border-radius:18px;background:#ff5c8a;color:#fff;font:900 18px Nunito,sans-serif;box-shadow:0 5px 0 #d63b6b;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.micbig:active{transform:translateY(3px);box-shadow:0 2px 0 #d63b6b}
+.micbig.on{background:#1cb0f6;box-shadow:0 5px 0 #1487c2}
+.micbig .bars{display:none;gap:4px;align-items:center;height:22px}.micbig.on .bars{display:flex}.micbig.on .mi{display:none}
+.micbig .bars i{width:5px;height:8px;border-radius:3px;background:#fff;animation:bar .9s ease-in-out infinite}
+.micbig .bars i:nth-child(2){animation-delay:.15s}.micbig .bars i:nth-child(3){animation-delay:.3s}.micbig .bars i:nth-child(4){animation-delay:.45s}.micbig .bars i:nth-child(5){animation-delay:.6s}
+@keyframes bar{0%,100%{height:6px}50%{height:22px}}
+.myrec{margin:10px auto 0;display:block;border:2px solid #e3e8f2;background:#fff;border-radius:14px;padding:10px 16px;font:800 16px Nunito,sans-serif;color:#4b5875}
 #loading{text-align:center;padding:80px 16px;color:var(--soft)}
 #loading svg{width:120px}
 main,footer,.chips{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -673,7 +683,7 @@ function next(){
  upd();
  if(L.hearts<=0)return outOfHearts();
  if(!L.queue.length)return finish();
- L.cur=L.queue.shift();L.answered=false;L.sel=null;L.check=null;L.onSel=null;foot('','');setBtn('KIỂM TRA',true);
+ stopMic();L.cur=L.queue.shift();L.answered=false;L.sel=null;L.check=null;L.onSel=null;foot('','');setBtn('KIỂM TRA',true);
  render(L.cur);$('q').scrollIntoView?.({block:'start'});
 }
 const spkBtns=(text,st='')=>`<div class="say" style="${st}"><button class="spk" data-spk="${esc(text)}" aria-label="Nghe"><svg><use href="#i-spk"/></svg></button><button class="spk sm" data-slow="${esc(text)}" aria-label="Nghe chậm"><svg><use href="#i-snail"/></svg></button></div>`;
@@ -738,10 +748,10 @@ function render(q){
   h=`<span class="tag">BÀI ĐỌC · SECTION D</span><h2 class="qt">${esc(D.t)}</h2><p class="qvi">${esc(D.vi)} · Đọc kỹ rồi bấm Tiếp tục. Bấm vào đoạn văn để nghe.</p>${readHTML(D)}`;
   setBtn('TIẾP TỤC',false,'blue');L.check=()=>({ok:true,silent:true});break}
  case 'say':{const w=q.w;
-  h=head(q.sent?'Read the sentence aloud.':'Say the word.',q.sent?'Nghe rồi đọc to cả câu nhé.':'Nghe rồi đọc to từ này nhé.','LUYỆN NÓI')+`<div class="card">${!q.sent&&w.e?`<div class="em" style="font-size:54px">${esc(w.e)}</div>`:''}<div class="sline" style="margin:6px 0;${q.sent?'':'font-size:32px'}">${esc(q.txt)}</div><div class="muted">${esc(q.vi)}</div>${spkBtns(q.txt,'margin:14px 0 4px')}${SR?'<button class="big pink" id="micb" style="margin:10px auto 0;display:block;min-width:0">🎤 BẤM RỒI NÓI</button><p id="micr" class="muted"></p>':'<p class="muted">Nghe 2 lần rồi đọc to theo nhé.</p>'}</div>`;
+  h=head(q.sent?'Read the sentence aloud.':'Say the word.',q.sent?'Nghe rồi đọc to cả câu nhé.':'Nghe rồi đọc to từ này nhé.','LUYỆN NÓI')+`<div class="card">${!q.sent&&w.e?`<div class="em" style="font-size:54px">${esc(w.e)}</div>`:''}${twHTML(q.txt).replace('class="sline tw"',`class="sline tw" style="margin:6px 0;${q.sent?'':'font-size:32px'}"`)}<div class="muted">${esc(q.vi)}</div>${spkBtns(q.txt,'margin:14px 0 4px')}${micUI()}</div>`;
   auto=q.txt;setBtn('MÌNH ĐÃ NÓI XONG',false,'blue');L.check=()=>{L.done++;L.combo++;L.best=Math.max(L.best,L.combo);SFX.ok();return {ok:true,silent:true}};break}
  case 'speak':{const l=q.l;
-  h=head('Listen and repeat.','Nghe rồi nói lại câu này thật to nhé.','LUYỆN NÓI')+`<div class="card">${l.sp?`<div class="muted">${esc(l.sp)}</div>`:''}<div class="sline" style="margin:6px 0">${esc(l.s)}</div><div class="muted">${esc(l.vi)}</div>${spkBtns(l.s,'margin:14px 0 4px')}${SR?'<button class="big pink" id="micb" style="margin:10px auto 0;display:block;min-width:0">🎤 BẤM RỒI NÓI</button><p id="micr" class="muted"></p>':'<p class="muted">Nghe 2 lần rồi đọc to theo nhé.</p>'}</div>`;
+  h=head('Listen and repeat.','Nghe rồi nói lại câu này thật to nhé.','LUYỆN NÓI')+`<div class="card">${l.sp?`<div class="muted">${esc(l.sp)}</div>`:''}${twHTML(l.s).replace('class="sline tw"','class="sline tw" style="margin:6px 0"')}<div class="muted">${esc(l.vi)}</div>${spkBtns(l.s,'margin:14px 0 4px')}${micUI()}</div>`;
   auto=l.s;setBtn('TIẾP TỤC',false,'blue');L.check=()=>({ok:true,silent:true});break}
  case 'mcq':
   h=head(q.en,q.vi,q.tag)+(q.audio?spkBtns(q.audio):'')+(q.ctx?`<div class="qline" style="flex-direction:column;align-items:stretch;text-align:left"><span>${esc(q.ctx)}</span>${q.cvi?`<small class="muted">${esc(q.cvi)}</small>`:''}</div>`:'')+`<div class="opts ${q.two?'':'one'}">${q.o.map((t,i)=>`<button class="opt ${q.two?'wordo':'sento'}" data-v="${esc(t)}"><span class="k">${i+1}</span>${esc(t)}</button>`).join('')}</div>`+(q.D?'<button class="link" id="seeRead">📖 Xem lại bài đọc</button>':'');
@@ -759,7 +769,43 @@ function render(q){
 function readHTML(D){return D.P.map(p=>{let s='',i=0;p.b.forEach(b=>{s+=esc(p.s.slice(i,b[0]))+'<mark>'+esc(p.s.slice(b[0],b[1]))+'</mark>';i=b[1]});s+=esc(p.s.slice(i));return `<button class="rp" data-spk="${esc(p.s)}">${s}</button>`}).join('')}
 let playTok=0;
 function playLines(C,i,tok){const els=document.querySelectorAll('#q .dline');els.forEach(e=>e.classList.remove('on'));if(tok!==playTok||!L||!L.cur||L.cur.C!==C||i>=C.L.length)return;const l=C.L[i];els[i]&&els[i].classList.add('on');els[i]&&els[i].scrollIntoView({block:'nearest',behavior:'smooth'});say(l.s,false,null,()=>setTimeout(()=>playLines(C,i+1,tok),350),l.side?1.35:1)}
-function startMic(l){const r=$('micr');try{const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;r.textContent='Đang nghe… bạn nói đi nào 🎙️';
+const twHTML=t=>`<div class="sline tw" id="tw">${String(t).split(/\s+/).map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>`;
+const micUI=()=>`<button class="micbig" id="micb"><span class="mi">🎤</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="ml">${SR?'BẤM RỒI NÓI':'THU ÂM GIỌNG MÌNH'}</span></button><p id="micr" class="muted"></p><div id="myrec"></div>`;
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+function toks(s){const out=[];norm(s).replace(/[–—-]/g,' ').split(' ').filter(Boolean).forEach(w=>{if(/^\d+$/.test(w)&&+w<=20)w=NUMW[+w];out.push(w)});return out}
+const CONTR={"'s":['is','has'],"'re":['are'],"'m":['am'],"'ll":['will'],"'ve":['have'],"n't":['not'],"'d":['would','had']};
+function wMatch(t,sp,k){if(sp[k]===t)return 1;if(sp[k]&&sp[k].replace(/'/g,'')===t.replace(/'/g,''))return 1;
+ for(const c in CONTR)if(t.endsWith(c)){const base=c==="n't"?t.slice(0,-3):t.slice(0,-c.length);if(sp[k]===base&&CONTR[c].includes(sp[k+1]))return 2;if(t==="can't"&&sp[k]==='cannot')return 1}
+ if(sp[k]&&t.length>3&&(sp[k]===t+'s'||sp[k]+'s'===t))return 1;return 0}
+function scoreWords(target,said){const tw=String(target).split(/\s+/).map(x=>toks(x).join(' '));const sp=toks(said);const hit=[];let j=0;
+ tw.forEach((t,i)=>{if(!t){hit[i]=1;return}const parts=t.split(' ');let ok=false;for(let k=j;k<Math.min(sp.length,j+4);k++){let m=0,kk=k,all=true;for(const p of parts){const r=wMatch(p,sp,kk);if(!r){all=false;break}kk+=r}if(all){ok=true;j=kk;break}}hit[i]=ok?1:0});return hit}
+let REC=null,MREC=null;
+function stopMic(){try{REC&&REC.abort()}catch(e){}REC=null;try{MREC&&MREC.state==='recording'&&MREC.stop()}catch(e){}}
+function micState(on,label){const b=$('micb');if(!b)return;b.classList.toggle('on',on);b.querySelector('.ml').textContent=label}
+function paintWords(hit,final){document.querySelectorAll('#tw .w').forEach((el,i)=>{el.classList.toggle('ok',!!hit[i]);el.classList.toggle('miss',final&&!hit[i])})}
+async function startRecorder(){const r=$('micr');if(MREC&&MREC.state==='recording'){MREC.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];MREC=new MediaRecorder(st);MREC.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  MREC.onstop=()=>{st.getTracks().forEach(t=>t.stop());micState(false,'THU ÂM LẠI');const url=URL.createObjectURL(new Blob(ch,{type:MREC.mimeType||'audio/mp4'}));$('myrec').innerHTML='<button class="myrec" id="myplay">▶ Nghe lại giọng mình</button>';$('myplay').onclick=()=>{stopAll();AEL.src=url;AEL.playbackRate=1;AEL.play().catch(()=>{})};r.textContent='So sánh với giọng mẫu nhé!'};
+  stopAll();MREC.start();micState(true,'ĐANG THU… BẤM ĐỂ DỪNG');r.textContent='Đọc to câu trên rồi bấm để dừng.';setTimeout(()=>{if(MREC&&MREC.state==='recording')MREC.stop()},10000)}
+ catch(e){r.innerHTML='Chưa mở được micro. Trên iPhone: <b>Cài đặt › Safari › Micro › Cho phép</b>, rồi tải lại trang nhé.'}}
+let SRBAD=false;
+function startMic(l){const r=$('micr');if(!SR||SRBAD)return startRecorder();
+ if(REC){try{REC.stop()}catch(e){}return}
+ const target=l.s;let said='',got=false;
+ try{stopAll();const rec=new SR();REC=rec;rec.lang='en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
+  paintWords([],false);micState(true,'ĐANG NGHE…');r.textContent='Bạn nói đi nào 🎙️';
+  rec.onresult=e=>{got=true;let best=null,bs=-1;const res=[...e.results];
+   const alts=res[res.length-1]?[...res[res.length-1]].map((_,a)=>res.map(x=>(x[a]||x[0]).transcript).join(' ')):[''];
+   for(const t of alts){const h=scoreWords(target,t);const sc=h.reduce((a,b)=>a+b,0);if(sc>bs){bs=sc;best=h;said=t}}paintWords(best,false);r.textContent='“'+said+'”'};
+  rec.onerror=ev=>{const c=ev.error;if(c==='no-speech'){r.textContent='Chưa nghe thấy gì, bấm lại rồi nói to hơn nhé.';return}
+   if(c==='aborted')return;
+   if(c==='not-allowed'){r.innerHTML='Hãy cho phép micro: <b>Cài đặt › Safari › Micro › Cho phép</b>, rồi tải lại trang.';return}
+   SRBAD=true;r.innerHTML='Máy chưa bật nhận giọng nói (iPhone: <b>Cài đặt › Chung › Bàn phím › Bật Đọc chính tả</b>). Tạm thời bạn có thể thu âm rồi nghe lại giọng mình.';micState(false,'THU ÂM GIỌNG MÌNH')};
+  rec.onend=()=>{REC=null;if(SRBAD)return;micState(false,'NÓI LẠI');if(!got){if(r.textContent.startsWith('Bạn nói'))r.textContent='Chưa nghe rõ, bấm lại để thử nhé.';return}
+   const h=scoreWords(target,said);paintWords(h,true);const pc=Math.round(h.reduce((a,b)=>a+b,0)/h.length*100);
+   r.innerHTML=`“${esc(said)}” <b style="color:${pc>=70?'var(--okd)':'var(--badd)'}">${pc}%</b> ${pc>=90?'Xuất sắc! 🎉':pc>=70?'Tốt lắm! 👍':'Chữ màu đỏ chưa rõ, thử lại nhé!'}`;(pc>=70?SFX.ok:SFX.bad)()};
+  rec.start()}catch(e){SRBAD=true;startRecorder()}}
+function startMicOld(l){const r=$('micr');try{const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;r.textContent='Đang nghe… bạn nói đi nào 🎙️';
   rec.onresult=e=>{let best=0,txt='';for(const alt of e.results[0]){const a=norm(alt.transcript).split(' '),b=norm(l.s).split(' ');const hit=b.filter(w=>a.includes(w)).length/b.length;if(hit>best){best=hit;txt=alt.transcript}}const pc=Math.round(best*100);
    r.innerHTML=`Bạn nói: “${esc(txt)}” <b style="color:${pc>=70?'var(--okd)':'var(--badd)'}">${pc}%</b> ${pc>=70?'Tuyệt vời! 🎉':'Thử lại lần nữa nhé!'}`;(pc>=70?SFX.ok:SFX.bad)()};
   rec.onerror=()=>{r.textContent='Không dùng được micro ở đây. Bạn cứ đọc to theo là được nhé.'};rec.onend=()=>{if(r.textContent.startsWith('Đang nghe'))r.textContent='Chưa nghe rõ, bấm lại để thử nhé.'};rec.start()}catch(e){r.textContent='Không dùng được micro ở đây. Bạn cứ đọc to theo là được nhé.'}}
@@ -872,7 +918,7 @@ function finish(){
   <p class="muted">Chuỗi ${S.streak} ngày · Hôm nay ${S.dayXp}/${GOAL} XP</p></div>`;
  L.answered=true;L.queue=[];L.finished=true;
 }
-function closeLesson(){stopAll();L=null;$('lesson').classList.remove('on');document.body.style.overflow='';renderPath();hdr()}
+function closeLesson(){stopAll();stopMic();L=null;$('lesson').classList.remove('on');document.body.style.overflow='';renderPath();hdr()}
 $('lx').onclick=()=>{SFX.tap();if(!L||L.finished||L.out)return closeLesson();dialog(`<svg viewBox="0 0 120 110" style="width:110px"><use href="#mascot-sad"/></svg><h3>Bạn muốn dừng lại à?</h3><p class="muted">Nếu thoát bây giờ, bài này sẽ chưa được tính.</p><div class="acts"><button class="big blue" data-a="stay">HỌC TIẾP</button><button class="ghost" data-a="quit" style="color:var(--bad)">Thoát bài</button></div>`,a=>{if(a==='quit')closeLesson()})};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff5d8f','#ffc93c','#26c281','#3d9bff','#a368f5','#ff8a3d','#ffffff','#ffb3cb','#ffffff','#ffd1df'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=pick(cs);if(Math.random()<.45){d.classList.add('petal');d.style.background=pick(['#ffffff','#ffc6d8','#ff9fbe'])}d.style.setProperty('--dx',(Math.random()*200-100)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}

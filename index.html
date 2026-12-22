@@ -282,6 +282,59 @@ body{background:radial-gradient(circle at 100% 0,#fff3f7 0,rgba(255,255,255,0) 3
 main,footer,.chips{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cf{display:none}}
+.hero{display:flex;flex-direction:column;align-items:center;margin:4px 0 0}
+.hbub{position:relative;background:#fff;border:2px solid var(--line2,#e3e8f2);border-radius:20px;padding:12px 16px 8px;text-align:center;max-width:100%;margin-bottom:14px}
+.hbub:before{content:'';position:absolute;bottom:-12px;left:calc(50% - 11px);border:11px solid transparent;border-top-color:var(--line2,#e3e8f2);border-bottom:0}
+.hbub:after{content:'';position:absolute;bottom:-9px;left:calc(50% - 9px);border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.hbub .sline{margin:4px 0!important}.hbub .say{margin:8px 0 2px!important}.hbub .say .spk{width:58px;height:58px}.hbub .say .spk.sm{width:46px;height:46px}
+.hero .sen{width:150px}.hero .sen .cat{width:150px;height:146px}.hmic{width:100%;text-align:center}
+@media (max-height:700px){.hero .sen,.hero .sen .cat{width:118px}.hero .sen .cat{height:115px}}
+/* sensei */
+.senrow{display:flex;align-items:center;gap:8px;margin:4px 0 14px}
+.sen{flex:none;width:104px;text-align:center;position:relative}
+.sen .cat{width:104px;height:101px;display:block;overflow:visible}
+.senn{font-size:11.5px;font-weight:900;color:#8a3fd1;background:#f3e8ff;border-radius:999px;padding:1px 8px;display:inline-block;margin-top:-2px;white-space:nowrap}
+.s-listen .senn{color:#5d6b80;background:#e9eef5}.s-speak .senn{color:#b3541a;background:#ffeedd}.s-read .senn{color:#4b3fb0;background:#ecebff}.s-write .senn{color:#c9406c;background:#ffe6ee}
+.sbub{position:relative;flex:1;min-width:0;background:#fff;border:2px solid var(--line2,#e3e8f2);border-radius:18px;padding:10px 14px}
+.sbub:before{content:'';position:absolute;left:-11px;top:calc(50% - 10px);border:10px solid transparent;border-right-color:var(--line2,#e3e8f2);border-left:0}
+.sbub:after{content:'';position:absolute;left:-8px;top:calc(50% - 8px);border:8px solid transparent;border-right-color:#fff;border-left:0}
+.sbub .qt{margin:0;font-size:clamp(19px,4.6vw,25px)}.sbub .qvi{margin:3px 0 0;font-size:14.5px}
+.cat .tail{animation:sTail 2.2s ease-in-out infinite}
+.cat .bodyg{animation:sBreath 3s ease-in-out infinite}
+.cat .eyes{animation:sBlink 4.2s infinite}
+.c-listen .head{animation:sGroove 1.3s ease-in-out infinite}
+.c-listen .notes text{animation:sNote 2.4s ease-out infinite;opacity:0}.c-listen .n2{animation-delay:.8s!important}.c-listen .n3{animation-delay:1.6s!important}
+.c-speak .mouth{animation:sTalk 1.8s ease-in-out infinite}
+.c-speak .mic{animation:sMic 2.6s ease-in-out infinite}
+.c-speak .waves path{opacity:0;animation:sWave 1.4s ease-out infinite}.c-speak .w2{animation-delay:.3s!important}
+.sen.talk .c-speak .mouth{animation-duration:.32s}.sen.talk .c-speak .waves path{animation-duration:.7s}
+.c-read .pup{animation:sRead 3.2s ease-in-out infinite}
+.c-read .page{animation:sPage 4.5s ease-in-out infinite}
+.c-read .glint{animation:sGlint 3.5s ease-in-out infinite}
+.c-read .head{animation:sNod 3.2s ease-in-out infinite}
+.c-write .brush{animation:sBrush 2.6s ease-in-out infinite}
+.c-write .ink{stroke-dasharray:100;animation:sInk 2.6s ease-in-out infinite}
+.sen.happy .cat{animation:sHop .7s ease}.sen.sad .cat{animation:sShake .5s ease}
+.sen.happy .eyes{animation:none}
+@keyframes sTail{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+@keyframes sBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
+@keyframes sBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes sGroove{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes sNote{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes sTalk{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes sMic{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+@keyframes sWave{0%{opacity:0;transform:translateX(-4px)}40%{opacity:1}100%{opacity:0;transform:translateX(4px)}}
+@keyframes sRead{0%,100%{transform:translate(-2px,1px)}50%{transform:translate(2px,1px)}}
+@keyframes sPage{0%,55%{transform:scaleX(1)}70%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
+@keyframes sGlint{0%,70%,100%{opacity:0}80%{opacity:1}}
+@keyframes sNod{0%,100%{transform:rotate(0)}50%{transform:rotate(2.5deg)}}
+@keyframes sBrush{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-30px,4px) rotate(-6deg)}55%{transform:translate(-8px,-2px) rotate(3deg)}80%{transform:translate(-18px,3px) rotate(-3deg)}}
+@keyframes sInk{0%{stroke-dashoffset:100}60%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes sHop{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px) rotate(-4deg)}65%{transform:translateY(0) scale(1.06,.94)}}
+@keyframes sShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pathsen{position:absolute;top:-8px;width:92px;pointer-events:none}
+.pathsen .cat{width:92px;height:89px}
+@media (prefers-reduced-motion:reduce){.cat *,.cat{animation:none!important}}
 </style>
 </head>
 <body>
@@ -524,7 +577,7 @@ function renderPath(){
    const voc=VOC.includes(n.k),lv=lvOf(n.id),fin=isDone(n.id),st=voc?lv:(S.done[n.id]||0),o=OFF[(idx++)%8];
    const stars=st?`<div class="stars">${[1,2,3].map(j=>`<svg style="color:${j<=st?'#ffc93c':'#e9edf5'}"><use href="#i-star" fill="currentColor"/></svg>`).join('')}</div>`:'';
    return (n.hd?`<div class="tlab"><span>${esc(n.hd.e)}</span>${esc(n.hd.t)}</div>`:'')+`<div class="node ${fin?'done':''} ${n.id===cur?'cur':''}" style="transform:translateX(${o}px);--c:${s.col[0]};--cd:${s.col[1]}">
-    ${n.id===cur?`<div class="bubble">${voc&&lv?'LẦN '+(lv+1)+'/3':'BẮT ĐẦU!'}</div>`:''}
+    ${n.id===cur?`<div class="pathsen" style="${o>0?'right:calc(100% + 4px)':'left:calc(100% + 4px)'}">${senSVG(SKILL_N[n.k]||'read')}</div>`:''}${n.id===cur?`<div class="bubble">${voc&&lv?'LẦN '+(lv+1)+'/3':'BẮT ĐẦU!'}</div>`:''}
     <button class="nb" data-n="${n.id}" aria-label="${esc(s.title+': '+n.name)}"><svg><use href="#${fin?'n-done':n.icon}"/></svg>${voc&&lv&&!fin?`<span class="lvb">${lv}/3</span>`:''}</button>
     <div class="lab">${esc(n.name)}</div>${stars}</div>`}).join('');
   const side=si%2?'left:1%':'right:1%';
@@ -697,6 +750,115 @@ function slotsSpell(q){const w=q.tg;let li=0;return [...w].map(c=>{if(!isLetter(
 function sentWithBlank(w,inner){return esc(w.s.slice(0,w.b[0]))+inner+esc(w.s.slice(w.b[1]))}
 const prBox=q=>q.pr?`<div class="prbox"><small>${esc(q.ins)}</small>${esc(q.pr)}</div>`:'';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* ---------- Sensei cats ---------- */
+const SEN_NAME={listen:'Sensei Béo',speak:'Sensei Tabby',read:'Sensei Coon',write:'Sensei Mực'};
+function catBase(o){
+ // o: fur, dark, belly, inner, fat, extraBack, extraHead, extraFront, eyes, mouth, headTop
+ const rx=o.fat?40:31,ry=o.fat?29:25;
+ return `
+ <g class="tail" style="transform-origin:84px 112px"><path d="M84 112 C110 112 112 84 104 70 C100 63 94 66 97 73 C103 86 98 102 80 104Z" fill="${o.fur}" stroke="${o.dark}" stroke-width="2.5" stroke-linejoin="round"/>${o.tailStripes||''}</g>
+ ${o.extraBack||''}
+ <g class="bodyg" style="transform-origin:60px 128px">
+  <ellipse cx="60" cy="${128-ry}" rx="${rx}" ry="${ry}" fill="${o.fur}" stroke="${o.dark}" stroke-width="2.5"/>
+  <ellipse cx="60" cy="${131-ry*0.8}" rx="${rx*0.5}" ry="${ry*0.62}" fill="${o.belly}"/>
+  ${o.bodyStripes||''}
+  <ellipse cx="${60-rx*0.45}" cy="125" rx="10" ry="6" fill="${o.paw||o.belly}" stroke="${o.dark}" stroke-width="2.5"/>
+  <ellipse cx="${60+rx*0.45}" cy="125" rx="10" ry="6" fill="${o.paw||o.belly}" stroke="${o.dark}" stroke-width="2.5"/>
+ </g>
+ <g class="head" style="transform-origin:60px 82px">
+  <path d="M30 44 L27 10 L54 26Z" fill="${o.fur}" stroke="${o.dark}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M90 44 L93 10 L66 26Z" fill="${o.fur}" stroke="${o.dark}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M33 36 L31 17 L47 27Z" fill="${o.inner}"/><path d="M87 36 L89 17 L73 27Z" fill="${o.inner}"/>
+  ${o.ears||''}
+  <ellipse cx="60" cy="50" rx="34" ry="28" fill="${o.fur}" stroke="${o.dark}" stroke-width="2.5"/>
+  ${o.headMark||''}
+  <circle cx="38" cy="61" r="5" fill="#ff8fb1" opacity=".45"/><circle cx="82" cy="61" r="5" fill="#ff8fb1" opacity=".45"/>
+  <g class="eyes" style="transform-origin:60px 50px">${o.eyes||`<g class="pup"><ellipse cx="47" cy="50" rx="5" ry="6.2" fill="#2b2233"/><ellipse cx="73" cy="50" rx="5" ry="6.2" fill="#2b2233"/><circle cx="48.8" cy="47.6" r="1.9" fill="#fff"/><circle cx="74.8" cy="47.6" r="1.9" fill="#fff"/></g>`}</g>
+  <path d="M57 57.5 h6 l-3 3.4z" fill="#ff7aa0" stroke="#d65a80" stroke-width="1" stroke-linejoin="round"/>
+  ${o.mouth||'<path d="M54 62.5 q3 3.6 6 0 q3 3.6 6 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/>'}
+  <g stroke="${o.dark}" stroke-width="1.6" stroke-linecap="round" opacity=".75"><path d="M30 57 l-12 -3M30 62 l-12 2M90 57 l12 -3M90 62 l12 2"/></g>
+  ${o.extraHead||''}
+ </g>
+ ${o.extraFront||''}`}
+function senSVG(k){let inner='';
+ if(k==='listen'){ // chubby grey cat, eyes closed, pink headphones, music notes
+  inner=catBase({fur:'#c9d1dc',dark:'#5d6b80',belly:'#f6f8fb',inner:'#ffc2d4',fat:1,
+   eyes:'<path d="M41 51 q6 -6 12 0M67 51 q6 -6 12 0" fill="none" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/>',
+   mouth:'<path d="M54 62 q6 6 12 0" fill="#ff8fb1" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/>',
+   headMark:'<path d="M50 24 q10 6 20 0" fill="none" stroke="#9aa6b8" stroke-width="3" stroke-linecap="round"/>',
+   extraHead:`<path d="M24 50 C24 12 96 12 96 50" fill="none" stroke="#ff6f9c" stroke-width="7" stroke-linecap="round"/>
+    <rect x="15" y="38" width="16" height="26" rx="8" fill="#ff6f9c" stroke="#c9406c" stroke-width="2.5"/><rect x="89" y="38" width="16" height="26" rx="8" fill="#ff6f9c" stroke="#c9406c" stroke-width="2.5"/>
+    <circle cx="23" cy="51" r="4" fill="#ffd1e0"/><circle cx="97" cy="51" r="4" fill="#ffd1e0"/>`,
+   extraFront:`<g class="notes" font-family="Arial" font-weight="900"><text class="n1" x="100" y="30" fill="#ff6f9c" font-size="17">♪</text><text class="n2" x="6" y="26" fill="#7c6cff" font-size="15">♫</text><text class="n3" x="104" y="12" fill="#1cb0f6" font-size="13">♪</text></g>`});
+ }
+ if(k==='speak'){ // orange tabby with giant mic
+  const st='#d2702f';
+  inner=catBase({fur:'#f6a54e',dark:'#a5531c',belly:'#fff1de',inner:'#ffc2b0',
+   headMark:`<g stroke="${st}" stroke-width="3.2" stroke-linecap="round"><path d="M60 23 v9M51 25 l2 7M69 25 l-2 7"/><path d="M27 46 h7M27 53 h6M93 46 h-7M93 53 h-6"/></g>`,
+   tailStripes:`<g stroke="${st}" stroke-width="3" stroke-linecap="round"><path d="M101 76 l6 -3M104 88 l7 0M98 99 l6 4"/></g>`,
+   bodyStripes:`<g stroke="${st}" stroke-width="3" stroke-linecap="round"><path d="M33 98 l7 3M31 108 l7 2M87 98 l-7 3M89 108 l-7 2"/></g>`,
+   mouth:'<g class="mouth" style="transform-origin:60px 63px"><ellipse cx="60" cy="65" rx="5" ry="5" fill="#b8304f" stroke="#2b2233" stroke-width="2"/><ellipse cx="60" cy="67.5" rx="3" ry="1.8" fill="#ff8fb1"/></g>',
+   extraFront:`<g class="mic" style="transform-origin:84px 112px">
+    <path d="M86 118 L100 62" stroke="#3d3f4f" stroke-width="10" stroke-linecap="round"/><path d="M86 118 L100 62" stroke="#5a5d72" stroke-width="4" stroke-linecap="round"/>
+    <rect x="93" y="56" width="16" height="10" rx="3" fill="#ff6f9c" stroke="#c9406c" stroke-width="2" transform="rotate(14 101 61)"/>
+    <circle cx="106" cy="38" r="20" fill="#c7ccd8" stroke="#3d3f4f" stroke-width="3"/>
+    <g stroke="#8d93a6" stroke-width="1.6"><path d="M92 32 h28M88 39 h36M91 46 h30M100 19 v38M108 19 v38M116 22 v32M93 24 v28"/></g>
+    <ellipse cx="99" cy="29" rx="6" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 99 29)"/>
+    <ellipse cx="88" cy="104" rx="9" ry="8" fill="#fff1de" stroke="#a5531c" stroke-width="2.5"/></g>
+    <g class="waves" stroke="#1cb0f6" stroke-width="3" fill="none" stroke-linecap="round"><path class="w1" d="M127 30 q5 8 0 16"/><path class="w2" d="M133 24 q9 14 0 28"/></g>`});
+ }
+ if(k==='read'){ // maine coon, glasses, book
+  inner=catBase({fur:'#a47a52',dark:'#5e3f24',belly:'#efe0c8',inner:'#ffc9b5',paw:'#efe0c8',
+   ears:`<path d="M27 11 q-2 -5 1 -9M27 11 q2 -4 5 -6M93 11 q2 -5 -1 -9M93 11 q-2 -4 -5 -6" fill="none" stroke="#5e3f24" stroke-width="2.2" stroke-linecap="round"/>`,
+   headMark:`<g stroke="#6e4a2b" stroke-width="3" stroke-linecap="round"><path d="M60 23 v8M52 24 l2 7M68 24 l-2 7"/></g>
+    <path transform="translate(0 11)" d="M28 62 l-6 5 7 1 -4 6 8 -2 0 6 6 -5 3 6 3 -6 5 5 2 -6 5 4 1 -6 5 4 2 -5 4 4 2 -5 4 3 1 -6 5 3 0 -6 6 2 -3 -6 7 0 -5 -5" fill="#efe0c8" stroke="#5e3f24" stroke-width="2" stroke-linejoin="round"/>`,
+   eyes:`<g class="pup"><ellipse cx="47" cy="51" rx="4.2" ry="5" fill="#2b2233"/><ellipse cx="73" cy="51" rx="4.2" ry="5" fill="#2b2233"/><circle cx="48.4" cy="49" r="1.5" fill="#fff"/><circle cx="74.4" cy="49" r="1.5" fill="#fff"/></g>`,
+   extraHead:`<g fill="rgba(200,230,255,.25)" stroke="#3a2a4a" stroke-width="2.8"><circle cx="47" cy="50" r="10.5"/><circle cx="73" cy="50" r="10.5"/></g><path d="M57.5 49 q2.5 -3 5 0M36.5 48 l-7 -3M83.5 48 l7 -3" fill="none" stroke="#3a2a4a" stroke-width="2.8" stroke-linecap="round"/>
+    <path class="glint" d="M41 46 l5 -4M67 46 l5 -4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`,
+   mouth:'<path d="M55 63 q5 3 10 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/>',
+   extraFront:`<g class="book" style="transform-origin:60px 112px">
+    <path d="M24 92 L60 98 L96 92 L96 122 L60 128 L24 122Z" fill="#7c6cff" stroke="#4b3fb0" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M28 90 L60 95 L60 124 L28 119Z" fill="#fff" stroke="#c9c3ef" stroke-width="1.5"/><path d="M92 90 L60 95 L60 124 L92 119Z" fill="#fffaf2" stroke="#c9c3ef" stroke-width="1.5"/>
+    <g stroke="#b9b2e6" stroke-width="1.6" stroke-linecap="round"><path d="M34 98 l20 3M34 104 l20 3M34 110 l16 2.5M66 101 l20 -3M66 107 l20 -3M66 113 l14 -2"/></g>
+    <path class="page" style="transform-origin:60px 110px" d="M60 95 L90 90 L90 119 L60 124Z" fill="#fff" stroke="#c9c3ef" stroke-width="1.5"/>
+    <ellipse cx="27" cy="106" rx="8" ry="9" fill="#efe0c8" stroke="#5e3f24" stroke-width="2.5"/><ellipse cx="93" cy="106" rx="8" ry="9" fill="#efe0c8" stroke="#5e3f24" stroke-width="2.5"/></g>`});
+ }
+ if(k==='write'){ // white cat with ink patches, headband, calligraphy brush
+  inner=catBase({fur:'#fffdf8',dark:'#4a4458',belly:'#fff',inner:'#ffc2d4',
+   headMark:`<path d="M68 23 C84 22 94 34 93 46 C84 44 74 36 68 23Z" fill="#2f2a3a"/><path d="M26 44 C30 36 37 32 42 33 C39 40 33 44 26 44Z" fill="#2f2a3a"/>
+    <path d="M27 34 C45 24 75 24 93 34 L92 40 C74 31 46 31 28 40Z" fill="#ff5c8a" stroke="#c9406c" stroke-width="1.8"/>
+    <path d="M90 36 l12 -6 l-3 9z M90 37 l13 3 l-8 6z" fill="#ff5c8a" stroke="#c9406c" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="60" cy="31" r="3.4" fill="#fff" stroke="#c9406c" stroke-width="1.4"/>`,
+   tailStripes:'<path d="M100 66 C108 70 110 80 108 84 C102 80 98 74 100 66Z" fill="#2f2a3a"/>',
+   bodyStripes:'<path d="M70 88 C80 88 88 96 86 104 C78 102 72 96 70 88Z" fill="#2f2a3a"/>',
+   eyes:`<g class="pup"><ellipse cx="47" cy="51" rx="4.6" ry="5.8" fill="#2b2233"/><ellipse cx="73" cy="51" rx="4.6" ry="5.8" fill="#2b2233"/><circle cx="48.6" cy="48.8" r="1.7" fill="#fff"/><circle cx="74.6" cy="48.8" r="1.7" fill="#fff"/></g><path d="M40 41 l11 2M80 41 l-11 2" stroke="#2b2233" stroke-width="2.4" stroke-linecap="round"/>`,
+   extraFront:`<g class="paper"><path d="M10 112 h100 v14 h-100z" fill="#fff6e6" stroke="#d6b98a" stroke-width="2"/><circle cx="10" cy="119" r="6" fill="#d6b98a"/><circle cx="110" cy="119" r="6" fill="#d6b98a"/>
+     <path class="ink" d="M24 120 C34 113 44 125 54 117 S72 113 80 120" fill="none" stroke="#2f2a3a" stroke-width="4" stroke-linecap="round" pathLength="100"/></g>
+    <g class="brush" style="transform-origin:96px 70px"><path d="M83 116 L102 52" stroke="#b07a3c" stroke-width="7" stroke-linecap="round"/><path d="M85 110 l3 -10M89 98 l3 -10M93 85 l3 -10" stroke="#8a5a26" stroke-width="2"/>
+     <path d="M83 116 l-5 9 c0 3 4 3 6 0 l4 -8z" fill="#2f2a3a"/><circle cx="102" cy="51" r="3" fill="#ff5c8a"/>
+     <ellipse cx="91" cy="92" rx="9" ry="8" fill="#fff" stroke="#4a4458" stroke-width="2.5"/></g>`});
+ }
+ return `<svg class="cat c-${k}" viewBox="-4 -4 140 136" aria-hidden="true"><ellipse cx="60" cy="129" rx="40" ry="5" fill="rgba(40,30,60,.12)"/>${inner}</svg>`}
+const SKILL_Q={listenMean:'listen',listenWord:'listen',gListen:'listen',dlg:'listen',
+ say:'speak',speak:'speak',
+ intro:'read',pat:'read',wordVi:'read',viWord:'read',sMean:'read',readCard:'read',match:'read',
+ missing:'write',fill:'write',spell:'write',sFill:'write',sLetters:'write',sBuild:'write',gFill:'write',gBuild:'write'};
+const SKILL_N={learn:'read',listen:'listen',write:'write',sent:'write',tspeak:'speak',gram:'read',conv:'listen',speak:'speak',read:'read',ewrite:'write',chal:'listen'};
+const SEN_HI={listen:['Listen carefully!','Nghe kỹ nha ~'],speak:['Your turn to speak!','Nói to lên nào!'],read:['Let\'s read together!','Đọc cùng mình nhé!'],write:['Write it neatly!','Viết thật đẹp nha!']};
+function skillOf(q){if(q.t==='mcq')return q.audio?'listen':(q.D?'read':'read');if(q.t==='listenWord'||q.t==='listenMean')return 'listen';return SKILL_Q[q.t]||(q.sent?'speak':'read')}
+function mountHero(el,q){const card=el.querySelector('.card');if(!card)return;const hero=document.createElement('div');hero.className='hero s-speak';
+ hero.innerHTML=`<div class="hbub"></div><div class="sen" data-k="speak">${senSVG('speak')}<div class="senn">${SEN_NAME.speak}</div></div><div class="hmic"></div>`;
+ const bub=hero.querySelector('.hbub'),mic=hero.querySelector('.hmic');[...card.children].forEach(c=>{(c.id==='micb'||c.id==='micr'||c.id==='myrec'||(c.tagName==='P'&&!c.closest('.say')&&c.textContent.startsWith('Nghe 2')))?mic.appendChild(c):bub.appendChild(c)});
+ card.replaceWith(hero);const qt=el.querySelector('.qt');if(qt)qt.textContent=q.t==='speak'||q.sent?'Repeat after Sensei Tabby!':'Say the word with Sensei Tabby!'}
+function mountSensei(el,q){const k=skillOf(q);if(k==='speak'&&(q.t==='say'||q.t==='speak'))return mountHero(el,q);const row=document.createElement('div');row.className='senrow s-'+k;
+ row.innerHTML=`<div class="sen" data-k="${k}">${senSVG(k)}<div class="senn">${SEN_NAME[k]}</div></div><div class="sbub"></div>`;const bub=row.querySelector('.sbub');
+ const qt=el.querySelector('.qt');
+ if(qt){const vi=qt.nextElementSibling&&qt.nextElementSibling.classList.contains('qvi')?qt.nextElementSibling:null;qt.parentNode.insertBefore(row,qt);bub.appendChild(qt);vi&&bub.appendChild(vi)}
+ else{const hi=SEN_HI[k];bub.innerHTML=`<h2 class="qt" style="font-size:21px">${q.t==='intro'?'New word!':q.t==='pat'?'New pattern!':hi[0]}</h2><p class="qvi">${q.t==='intro'?'Từ mới nè, nghe và nhớ nhé 🌸':q.t==='pat'?'Mẫu câu mới, đọc ví dụ nhé 🌸':hi[1]}</p>`;
+  const tags=el.querySelectorAll(':scope > .tag');const after=tags.length?tags[tags.length-1]:null;after?after.after(row):el.prepend(row)}
+ return row}
+function senMood(m){const s=document.querySelector('#q .sen');if(!s)return;s.classList.remove('happy','sad');void s.offsetWidth;s.classList.add(m)}
+
 function render(q){
  const el=$('q');let h='';let auto=null;
  switch(q.t){
@@ -761,7 +923,7 @@ function render(q){
   L.m={p:null,w:null,left:q.ws.length};L.check=null;break}
  }
  if(q.rv)h=`<span class="tag" style="background:#fff0d6;color:#c46a00">🔁 ÔN LẠI BÀI CŨ · ${String(q.rv)[0]==='g'?'Mẫu câu Chapter '+String(q.rv).slice(1):'Topic '+q.rv}</span>`+h;
- el.innerHTML=h;
+ el.innerHTML=h;try{mountSensei(el,q)}catch(e){}
  if(q.t==='spell'||q.t==='sBuild')drawSlots();
  if(q.t==='fill'||q.t==='sLetters')bindFill(q);
  if(auto)setTimeout(()=>{if(L&&L.cur===q)say(auto,false,el.querySelector('.spk'))},350);
@@ -781,7 +943,7 @@ function scoreWords(target,said){const tw=String(target).split(/\s+/).map(x=>tok
  tw.forEach((t,i)=>{if(!t){hit[i]=1;return}const parts=t.split(' ');let ok=false;for(let k=j;k<Math.min(sp.length,j+4);k++){let m=0,kk=k,all=true;for(const p of parts){const r=wMatch(p,sp,kk);if(!r){all=false;break}kk+=r}if(all){ok=true;j=kk;break}}hit[i]=ok?1:0});return hit}
 let REC=null,MREC=null;
 function stopMic(){try{REC&&REC.abort()}catch(e){}REC=null;try{MREC&&MREC.state==='recording'&&MREC.stop()}catch(e){}}
-function micState(on,label){const b=$('micb');if(!b)return;b.classList.toggle('on',on);b.querySelector('.ml').textContent=label}
+function micState(on,label){const sn=document.querySelector('#q .sen');sn&&sn.classList.toggle('talk',on);const b=$('micb');if(!b)return;b.classList.toggle('on',on);b.querySelector('.ml').textContent=label}
 function paintWords(hit,final){document.querySelectorAll('#tw .w').forEach((el,i)=>{el.classList.toggle('ok',!!hit[i]);el.classList.toggle('miss',final&&!hit[i])})}
 async function startRecorder(){const r=$('micr');if(MREC&&MREC.state==='recording'){MREC.stop();return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];MREC=new MediaRecorder(st);MREC.ondataavailable=e=>e.data.size&&ch.push(e.data);
@@ -803,7 +965,7 @@ function startMic(l){const r=$('micr');if(!SR||SRBAD)return startRecorder();
    SRBAD=true;r.innerHTML='Máy chưa bật nhận giọng nói (iPhone: <b>Cài đặt › Chung › Bàn phím › Bật Đọc chính tả</b>). Tạm thời bạn có thể thu âm rồi nghe lại giọng mình.';micState(false,'THU ÂM GIỌNG MÌNH')};
   rec.onend=()=>{REC=null;if(SRBAD)return;micState(false,'NÓI LẠI');if(!got){if(r.textContent.startsWith('Bạn nói'))r.textContent='Chưa nghe rõ, bấm lại để thử nhé.';return}
    const h=scoreWords(target,said);paintWords(h,true);const pc=Math.round(h.reduce((a,b)=>a+b,0)/h.length*100);
-   r.innerHTML=`“${esc(said)}” <b style="color:${pc>=70?'var(--okd)':'var(--badd)'}">${pc}%</b> ${pc>=90?'Xuất sắc! 🎉':pc>=70?'Tốt lắm! 👍':'Chữ màu đỏ chưa rõ, thử lại nhé!'}`;(pc>=70?SFX.ok:SFX.bad)()};
+   r.innerHTML=`“${esc(said)}” <b style="color:${pc>=70?'var(--okd)':'var(--badd)'}">${pc}%</b> ${pc>=90?'Xuất sắc! 🎉':pc>=70?'Tốt lắm! 👍':'Chữ màu đỏ chưa rõ, thử lại nhé!'}`;(pc>=70?SFX.ok:SFX.bad)();senMood(pc>=70?'happy':'sad')};
   rec.start()}catch(e){SRBAD=true;startRecorder()}}
 function startMicOld(l){const r=$('micr');try{const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=3;r.textContent='Đang nghe… bạn nói đi nào 🎙️';
   rec.onresult=e=>{let best=0,txt='';for(const alt of e.results[0]){const a=norm(alt.transcript).split(' '),b=norm(l.s).split(' ');const hit=b.filter(w=>a.includes(w)).length/b.length;if(hit>best){best=hit;txt=alt.transcript}}const pc=Math.round(best*100);
@@ -880,7 +1042,7 @@ function result(r){
  document.querySelectorAll('#q .opt').forEach(x=>{if(q.t==='match')return;if(x.classList.contains('sel'))x.classList.add(r.ok?'right':'wrong');if(!r.ok&&x.dataset.v===rv)x.classList.add('right')});
  if(r.ok){
   if(q.rv&&q.w&&S.weak&&S.weak[q.w.id]){S.weak[q.w.id]--;}
-  L.done++;L.combo++;L.best=Math.max(L.best,L.combo);SFX.ok();
+  L.done++;L.combo++;L.best=Math.max(L.best,L.combo);SFX.ok();senMood('happy');
   if(L.combo%5===0){const cb=L.combo;setTimeout(()=>{SFX.combo();toast(cb+' câu đúng liên tiếp!');confetti(30)},250)}
   let extra='';if(q.t==='mcq')extra=q.sub?esc(q.sub):'';else if(q.w&&q.t!=='match')extra=(q.t==='sFill'||q.t==='sLetters'||q.t==='sMean')?esc(q.w.s)+'<small>'+esc(q.w.sv)+'</small>':esc(q.w.en)+' · '+esc(q.w.vi);
   else if(q.x)extra=esc(q.x.s)+'<small>'+esc(q.x.vi)+'</small>';
@@ -889,7 +1051,7 @@ function result(r){
   setBtn('TIẾP TỤC',false);
   if(r.sayAns)setTimeout(()=>say(r.sayAns),300);
  }else{
-  L.hearts--;L.mistakes++;L.combo=0;SFX.bad();if(q.w&&q.w.t){S.weak=S.weak||{};S.weak[q.w.id]=(S.weak[q.w.id]||0)+2;save()}
+  L.hearts--;L.mistakes++;L.combo=0;SFX.bad();senMood('sad');if(q.w&&q.w.t){S.weak=S.weak||{};S.weak[q.w.id]=(S.weak[q.w.id]||0)+2;save()}
   const c={...q};if(c.o)c.o=shuf(c.o);if(c.tiles)c.tiles=shuf(c.tiles);L.queue.push(c);
   const sub=r.sub||(q.x?q.x.vi:(q.w&&(q.t==='sFill'||q.t==='sLetters')?q.w.sv:(q.t==='sBuild'?q.vi:'')));
   foot('bad',`<div class="ic"><svg><use href="#i-wrong"/></svg></div><div><h3>${pick(TRY)}</h3><p>Đáp án đúng: <b>${esc(r.ans)}</b>${sub?'<small>'+esc(sub)+'</small>':''}</p></div>`);

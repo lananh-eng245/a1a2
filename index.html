@@ -798,14 +798,18 @@ function senSVG(k){let inner='';
    tailStripes:`<g stroke="${st}" stroke-width="3" stroke-linecap="round"><path d="M101 76 l6 -3M104 88 l7 0M98 99 l6 4"/></g>`,
    bodyStripes:`<g stroke="${st}" stroke-width="3" stroke-linecap="round"><path d="M33 98 l7 3M31 108 l7 2M87 98 l-7 3M89 108 l-7 2"/></g>`,
    mouth:'<g class="mouth" style="transform-origin:60px 63px"><ellipse cx="60" cy="65" rx="5" ry="5" fill="#b8304f" stroke="#2b2233" stroke-width="2"/><ellipse cx="60" cy="67.5" rx="3" ry="1.8" fill="#ff8fb1"/></g>',
-   extraFront:`<g class="mic" style="transform-origin:84px 112px">
-    <path d="M86 118 L100 62" stroke="#3d3f4f" stroke-width="10" stroke-linecap="round"/><path d="M86 118 L100 62" stroke="#5a5d72" stroke-width="4" stroke-linecap="round"/>
-    <rect x="93" y="56" width="16" height="10" rx="3" fill="#ff6f9c" stroke="#c9406c" stroke-width="2" transform="rotate(14 101 61)"/>
-    <circle cx="106" cy="38" r="20" fill="#c7ccd8" stroke="#3d3f4f" stroke-width="3"/>
-    <g stroke="#8d93a6" stroke-width="1.6"><path d="M92 32 h28M88 39 h36M91 46 h30M100 19 v38M108 19 v38M116 22 v32M93 24 v28"/></g>
-    <ellipse cx="99" cy="29" rx="6" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 99 29)"/>
-    <ellipse cx="88" cy="104" rx="9" ry="8" fill="#fff1de" stroke="#a5531c" stroke-width="2.5"/></g>
-    <g class="waves" stroke="#1cb0f6" stroke-width="3" fill="none" stroke-linecap="round"><path class="w1" d="M127 30 q5 8 0 16"/><path class="w2" d="M133 24 q9 14 0 28"/></g>`});
+   extraFront:`<defs><linearGradient id="mgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e4e7f0"/><stop offset="1" stop-color="#aab1c4"/></linearGradient><linearGradient id="mgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8db2"/><stop offset=".5" stop-color="#ff5c8a"/><stop offset="1" stop-color="#e0406f"/></linearGradient><pattern id="mgD" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.05" fill="#8f97ad"/></pattern></defs>
+    <g class="mic" style="transform-origin:88px 112px"><g transform="translate(91 104) scale(1.38) translate(-91 -104) rotate(16 100 70)">
+    <path d="M94 66 L106 66 L103 118 Q100 123 97 118Z" fill="url(#mgB)" stroke="#b8325c" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M97.5 72 L98.5 112" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+    <rect x="96.5" y="86" width="7" height="9" rx="2" fill="#fff" opacity=".9"/><circle cx="100" cy="90.5" r="1.8" fill="#ff5c8a"/>
+    <rect x="89" y="58" width="22" height="10" rx="4" fill="#ffd36b" stroke="#c9952a" stroke-width="2.2"/><path d="M92 61 h16" stroke="#fff3c4" stroke-width="2" stroke-linecap="round"/>
+    <path d="M86 40 a14 18 0 0 1 28 0 v10 a14 10 0 0 1 -28 0z" fill="url(#mgH)" stroke="#6b7289" stroke-width="2.6"/>
+    <path d="M86 40 a14 18 0 0 1 28 0 v10 a14 10 0 0 1 -28 0z" fill="url(#mgD)" opacity=".55"/>
+    <path d="M86.5 45 h27" stroke="#6b7289" stroke-width="2"/>
+    <path d="M91 30 q4 -8 11 -8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+    </g><ellipse cx="91" cy="104" rx="9" ry="8" fill="#fff1de" stroke="#a5531c" stroke-width="2.5"/></g>
+    <g class="waves" stroke="#1cb0f6" stroke-width="3" fill="none" stroke-linecap="round"><path class="w1" d="M132 14 q5 8 0 16"/><path class="w2" d="M138 8 q9 14 0 28"/></g>`});
  }
  if(k==='read'){ // maine coon, glasses, book
   inner=catBase({fur:'#a47a52',dark:'#5e3f24',belly:'#efe0c8',inner:'#ffc9b5',paw:'#efe0c8',
@@ -932,7 +936,7 @@ function readHTML(D){return D.P.map(p=>{let s='',i=0;p.b.forEach(b=>{s+=esc(p.s.
 let playTok=0;
 function playLines(C,i,tok){const els=document.querySelectorAll('#q .dline');els.forEach(e=>e.classList.remove('on'));if(tok!==playTok||!L||!L.cur||L.cur.C!==C||i>=C.L.length)return;const l=C.L[i];els[i]&&els[i].classList.add('on');els[i]&&els[i].scrollIntoView({block:'nearest',behavior:'smooth'});say(l.s,false,null,()=>setTimeout(()=>playLines(C,i+1,tok),350),l.side?1.35:1)}
 const twHTML=t=>`<div class="sline tw" id="tw">${String(t).split(/\s+/).map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ')}</div>`;
-const micUI=()=>`<button class="micbig" id="micb"><span class="mi">🎤</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="ml">${SR?'BẤM RỒI NÓI':'THU ÂM GIỌNG MÌNH'}</span></button><p id="micr" class="muted"></p><div id="myrec"></div>`;
+const micUI=()=>`<button class="micbig" id="micb"><span class="mi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span class="ml">${SR?'BẤM RỒI NÓI':'THU ÂM GIỌNG MÌNH'}</span></button><p id="micr" class="muted"></p><div id="myrec"></div>`;
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 function toks(s){const out=[];norm(s).replace(/[–—-]/g,' ').split(' ').filter(Boolean).forEach(w=>{if(/^\d+$/.test(w)&&+w<=20)w=NUMW[+w];out.push(w)});return out}
 const CONTR={"'s":['is','has'],"'re":['are'],"'m":['am'],"'ll":['will'],"'ve":['have'],"n't":['not'],"'d":['would','had']};

@@ -191,6 +191,11 @@ body{background:radial-gradient(circle at 100% 0,#fff3f7 0,rgba(255,255,255,0) 3
 .tile.in{border-color:var(--blue)}
 .wtile{font-size:19px;height:50px;font-weight:800}
 .slots .wtile{height:50px}
+.wtile{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wtile.dragsrc{opacity:.3}
+.dragfly{position:fixed;z-index:999;pointer-events:none;margin:0;transform:scale(1.08) rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.18);border-color:var(--blue)}
+.dropbar{width:5px;height:46px;border-radius:3px;background:#ff5c8a;align-self:center;animation:bar .9s ease-in-out infinite}
+.slots.dropok{background:#fff3f7;border-radius:14px}
 .sline{font-size:clamp(21px,5vw,29px);text-align:center;margin:10px 0 18px;line-height:1.6}
 .blank{display:inline-block;min-width:100px;border-bottom:4px solid var(--blue);text-align:center;color:var(--blued);padding:0 6px}
 .fl{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;vertical-align:middle}
@@ -1023,11 +1028,31 @@ function checkFill(q,sayIt){
 function drawSlots(){
  const q=L.cur;const box=$('slots');
  if(q.t==='spell')box.innerHTML=slotsSpell(q);
- else box.innerHTML=L.built.map((t,i)=>`<button class="tile in wtile" data-b="${i}">${esc(q.tiles[t])}</button>`).join('')||'<span class="muted" style="align-self:center">Bấm các từ bên dưới</span>';
+ else box.innerHTML=L.built.map((t,i)=>`<button class="tile in wtile" data-b="${i}">${esc(q.tiles[t])}</button>`).join('')||'<span class="muted" style="align-self:center">Bấm hoặc kéo các từ bên dưới vào đây</span>';
  document.querySelectorAll('#q .tiles .tile').forEach(b=>b.classList.toggle('used',L.built.includes(+b.dataset.i)));
  setBtn('KIỂM TRA',q.t==='spell'?L.built.length<letters(q.tg).length:!L.built.length);
 }
-$('q').addEventListener('click',e=>{
+/* press-hold-drag to move word tiles in sentence building */
+let DRG=null,DRGJUST=0;
+function dropIndex(x,y){const ts=[...document.querySelectorAll('#slots .wtile:not(.dragsrc)')];for(let i=0;i<ts.length;i++){const r=ts[i].getBoundingClientRect();if(y<r.top-4)return i;if(y<=r.bottom+4&&x<r.left+r.width/2)return i}return ts.length}
+function inSlots(x,y){const b=$('slots');if(!b)return false;const r=b.getBoundingClientRect();return x>r.left-30&&x<r.right+30&&y>r.top-40&&y<r.bottom+40}
+function dragMove(e){const d=DRG;if(!d)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
+ if(!d.on){if(Math.hypot(dx,dy)<8)return;d.on=true;const r=d.el.getBoundingClientRect();d.fly=d.el.cloneNode(true);d.fly.classList.add('dragfly');d.fly.style.width=r.width+'px';d.ox=d.x0-r.left;d.oy=d.y0-r.top;document.body.appendChild(d.fly);d.el.classList.add('dragsrc');d.bar=document.createElement('i');d.bar.className='dropbar';try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}}
+ e.preventDefault();d.fly.style.left=(e.clientX-d.ox)+'px';d.fly.style.top=(e.clientY-d.oy)+'px';
+ const box=$('slots'),ok=inSlots(e.clientX,e.clientY);box.classList.toggle('dropok',ok);d.bar.remove();
+ if(ok){const m=box.querySelector('.muted');m&&m.remove();const ts=[...box.querySelectorAll('.wtile:not(.dragsrc)')];const k=dropIndex(e.clientX,e.clientY);ts[k]?box.insertBefore(d.bar,ts[k]):box.appendChild(d.bar)}}
+function dragEnd(e){const d=DRG;DRG=null;document.removeEventListener('pointermove',dragMove);document.removeEventListener('pointerup',dragEnd);document.removeEventListener('pointercancel',dragEnd);
+ if(!d||!d.on)return;DRGJUST=Date.now();d.fly.remove();d.bar.remove();const box=$('slots');box&&box.classList.remove('dropok');
+ if(!L||L.answered||L.cur!==d.q){drawSlots();return}
+ const ok=e.type!=='pointercancel'&&inSlots(e.clientX,e.clientY);const k=ok?dropIndex(e.clientX,e.clientY):-1;
+ if(d.from!=null){const t=L.built.splice(d.from,1)[0];if(ok){L.built.splice(k,0,t);SFX.place()}else SFX.back()}
+ else if(ok){L.built.splice(k,0,d.ti);SFX.place();speakOpt(d.el)}
+ drawSlots()}
+$('q').addEventListener('pointerdown',e=>{const el=e.target.closest('#q .wtile');if(!el||!L||L.answered||L.cur.t!=='sBuild'||el.classList.contains('used'))return;
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ DRG={el,q:L.cur,x0:e.clientX,y0:e.clientY,on:false,from:el.dataset.b!=null?+el.dataset.b:null,ti:el.dataset.i!=null?+el.dataset.i:null};
+ document.addEventListener('pointermove',dragMove,{passive:false});document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd)});
+$('q').addEventListener('click',e=>{if(Date.now()-DRGJUST<400){e.stopPropagation();return}
  if(!L)return;
  const dl=e.target.closest('.dline');if(dl){playTok++;plStop();const l=L.cur.C.L[+dl.dataset.li];document.querySelectorAll('#q .dline').forEach(x=>x.classList.toggle('on',x===dl));say(l.s,false,null,null,l.side?1.35:1);return}
  const pb=e.target.closest('#plPlay,#plSlow');if(pb){SFX.tap();const sl=pb.id==='plSlow';if(L.cur.C)plStart(L.cur.C.L.map(l=>({t:l.s,p:l.side?1.35:1})),sl,'#q .dline');else if(L.cur.D)plStart(L.cur.D.P.map(p=>({t:p.s})),sl,'#q .rp');return}
